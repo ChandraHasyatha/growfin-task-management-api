@@ -419,3 +419,11 @@ Possible extensions for subsequent development include:
 **Training:** Growfin Internship – Mini Project 1  
 **Week:** Week 1 – Backend Foundations  
 **Reviewer:** Pavithra
+## Project Status
+
+Week 1 implementation completed.
+
+- User and Task REST APIs implemented.
+- In-memory HashMap storage implemented.
+- Validation and centralized exception handling implemented.
+- Maven tests and package build completed successfully.
