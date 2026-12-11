@@ -50,7 +50,7 @@ jobs:
 
       - name: Build, Test and Analyze
         run: >
-          ./mvnw -B clean verify
+          bash ./mvnw -B clean verify
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.organization=${{ steps.auth.outputs.organization }}
           -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
