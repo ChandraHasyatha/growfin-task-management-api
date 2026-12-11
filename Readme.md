@@ -417,8 +417,7 @@ Possible extensions for subsequent development include:
 
 **Project:** Task Management REST API  
 **Training:** Growfin Internship – Mini Project 1  
-**Week:** Week 1 – Backend Foundations  
-**Reviewer:** Pavithra
+**Week:** Week 1 – Backend Foundations
 ## Project Status
 
 Week 1 implementation completed.
