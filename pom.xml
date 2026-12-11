@@ -1,4 +1,4 @@
-
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -106,7 +106,7 @@
                         </goals>
                     </execution>
 
-                    <!-- Generate report at test phase -->
+                    <!-- Generate HTML report at test phase -->
                     <execution>
                         <id>report</id>
                         <phase>test</phase>
@@ -122,25 +122,21 @@
                         <goals>
                             <goal>check</goal>
                         </goals>
-
                         <configuration>
                             <rules>
                                 <rule>
                                     <element>BUNDLE</element>
                                     <limits>
-
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>1.00</minimum>
                                         </limit>
-
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>1.00</minimum>
                                         </limit>
-
                                     </limits>
                                 </rule>
                             </rules>
@@ -166,11 +162,22 @@
                                 <!-- Plain error response record -->
                                 <exclude>com/growfin/taskmanager/dto/ErrorResponse.class</exclude>
                             </excludes>
-
                         </configuration>
                     </execution>
 
                 </executions>
+            </plugin>
+
+            <!-- Configure Surefire test JVM -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <argLine>@{argLine} -Xms64m -Xmx384m -XX:MaxMetaspaceSize=192m -Xss512k -XX:CICompilerCount=1 -XX:TieredStopAtLevel=1</argLine>                    <argLine>@{argLine} -Xms128m -Xmx768m -XX:MaxMetaspaceSize=256m -Xss512k -XX:CICompilerCount=2 -XX:ReservedCodeCacheSize=128m</argLine>
+                    <forkCount>1</forkCount>
+                    <reuseForks>true</reuseForks>
+                </configuration>
             </plugin>
 
         </plugins>
