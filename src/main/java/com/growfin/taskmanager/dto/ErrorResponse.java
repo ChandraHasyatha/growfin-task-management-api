@@ -1,6 +1,8 @@
 package com.growfin.taskmanager.dto;
+
 import java.time.LocalDateTime;
 import java.util.Map;
+
 public record ErrorResponse(
         LocalDateTime timestamp,
         int status,
@@ -8,5 +10,4 @@ public record ErrorResponse(
         String message,
         String path,
         Map<String, String> fieldErrors
-) {
-}
+) {}
