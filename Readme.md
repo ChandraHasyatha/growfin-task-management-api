@@ -1,49 +1,167 @@
-# Task Management REST API
+# Growfin Task Management API
 
-A RESTful Task Management API developed using Java and Spring Boot as part of the Growfin Internship Training – Mini Project 1.
+A RESTful Task Management application developed using **Java and Spring Boot** as part of the Growfin Internship Training Program.
 
-The application allows users to manage their profiles and tasks through REST APIs. It supports CRUD operations, task searching, input validation, and centralized exception handling.
+The project started as **Mini Project 1 – Task Management API**, using Java `HashMap` for in-memory storage. It was subsequently extended with database persistence, automated testing, containerization, code quality analysis, and CI/CD deployment.
+
+**Live API:** https://growfin-task-management-api.onrender.com  
+**GitHub Repository:** https://github.com/ChandraHasyatha/growfin-task-management-api  
+**Docker Hub:** https://hub.docker.com/r/hasyatha/taskmanager-api
+
+---
 
 ## 1. Project Overview
 
-The Task Management API manages two main entities:
+The Task Management API provides REST endpoints to manage users and their tasks.
 
-- **User:** Represents a user with an ID, name, and email.
-- **Task:** Represents a task with an ID, title, description, status, and associated user ID.
+The application supports:
 
-A single user can have multiple tasks, establishing a **many-to-one relationship** between Task and User.
+- User and Task CRUD operations.
+- Task assignment to users.
+- Task status management.
+- Searching tasks using status and user ID.
+- Request validation.
+- Centralized exception handling.
+- Persistent database storage in the deployed version.
+- Automated testing and code coverage.
+- Docker-based containerization.
+- Automated CI/CD deployment.
 
-## 2. Project Objectives
+## 2. Project Development Journey
 
-- Develop RESTful APIs using Spring Boot.
-- Implement CRUD operations for Users and Tasks.
-- Establish a many-to-one relationship between Users and Tasks.
-- Search tasks using status and user ID.
-- Implement request validation.
-- Handle exceptions centrally with meaningful HTTP responses.
-- Follow layered architecture and maintain separation of concerns.
-- Test API functionality using Postman.
+The project was developed in multiple stages.
+
+### Stage 1 – Mini Project 1: In-Memory Task Management API
+
+The initial implementation focused on backend fundamentals.
+
+- Developed REST APIs using Spring Boot.
+- Implemented Controller, Service, Repository, Model, and DTO layers.
+- Used `HashMap<Long, User>` to store users.
+- Used `HashMap<Long, Task>` to store tasks.
+- Used `AtomicLong` for ID generation.
+- Implemented CRUD operations.
+- Added request validation and exception handling.
+- Tested endpoints using Postman.
+
+**Storage:** In-memory HashMap.
+
+**Important:** Data was available only while the application was running and was cleared when the application restarted. No database, JPA, or Hibernate was used in this initial stage.
+
+### Stage 2 – Database Integration
+
+Extended the application to support persistent storage.
+
+- Integrated a MySQL-compatible database.
+- Configured TiDB Cloud for the deployed application.
+- Implemented persistent storage for users and tasks.
+- Verified that records remained available after application restarts.
+- Tested database connectivity through the deployed API.
+
+### Stage 3 – Testing and Code Quality
+
+Improved application reliability and maintainability.
+
+- Created automated tests using JUnit.
+- Used JaCoCo for code coverage measurement.
+- Configured minimum 100% line and branch coverage checks.
+- Integrated SonarQube Cloud for static code analysis.
+- Configured the SonarQube Quality Gate in the CI pipeline.
+
+### Stage 4 – Docker and Deployment
+
+Containerized and deployed the application.
+
+- Created a Dockerfile.
+- Created Docker Compose configuration for the application and MySQL.
+- Built and tested Docker images.
+- Published Docker images to Docker Hub.
+- Deployed the application on Render.
+- Connected the deployed application to TiDB Cloud.
+
+### Stage 5 – CI/CD Automation
+
+Implemented an automated GitHub Actions workflow.
+
+The workflow performs:
+
+1. Source code checkout.
+2. Java environment setup.
+3. Maven build.
+4. Automated test execution.
+5. JaCoCo coverage verification.
+6. SonarQube analysis and Quality Gate verification.
+7. Docker image build.
+8. Docker image publishing to Docker Hub.
+9. Render deployment trigger.
+
+---
 
 ## 3. Technology Stack
 
-| Technology | Purpose |
+| Category | Technology |
 |---|---|
-| Java | Programming language |
-| Spring Boot | Backend application framework |
-| Spring Web | REST API development |
-| Jakarta Validation | Request validation |
-| Maven | Dependency and build management |
-| HashMap | In-memory data storage |
-| Postman | API testing |
-| IntelliJ IDEA | Development environment |
+| Programming Language | Java |
+| Backend Framework | Spring Boot |
+| API Development | Spring Web, REST |
+| Validation | Jakarta Bean Validation |
+| Build Tool | Maven |
+| Initial Storage | Java HashMap |
+| Database | MySQL-compatible TiDB Cloud |
+| Automated Testing | JUnit |
+| Code Coverage | JaCoCo |
+| Code Quality | SonarQube Cloud |
+| Containerization | Docker |
+| Container Orchestration | Docker Compose |
+| CI/CD | GitHub Actions |
+| Container Registry | Docker Hub |
+| Deployment | Render |
+| API Testing | Postman |
+| IDE | IntelliJ IDEA |
+| Version Control | Git and GitHub |
 
-## 4. Project Architecture
+---
 
-The application follows a layered architecture.
+## 4. Application Architecture
 
-**Request Flow:**
+The application follows a layered architecture to maintain separation of concerns.
 
-Controller → Service → Repository → HashMap
+### Request Flow
+
+`Client → Controller → Service → Repository → Storage`
+
+### Layer Responsibilities
+
+**Controller Layer**
+- Handles incoming HTTP requests.
+- Defines REST API endpoints.
+- Accepts request data.
+- Returns appropriate HTTP responses.
+
+**Service Layer**
+- Contains business logic.
+- Validates user and task relationships.
+- Prevents duplicate email addresses.
+- Handles task assignment and status updates.
+
+**Repository Layer**
+- Manages data access.
+- Performs save, find, update, and delete operations.
+- The initial implementation uses HashMap storage; the extended implementation uses persistent database storage.
+
+**Model Layer**
+- Defines User and Task objects.
+- Contains the TaskStatus enum.
+
+**DTO Layer**
+- Defines request and response structures.
+- Separates API data from internal models.
+- Supports request validation.
+
+**Exception Layer**
+- Contains custom exceptions.
+- Handles errors centrally using `@RestControllerAdvice`.
+- Returns consistent error responses.
 
 ### Package Structure
 
@@ -83,61 +201,11 @@ com.growfin.taskmanager
 └── TaskmanagerApplication.java
 ```
 
-### Responsibilities of Each Layer
+---
 
-**Controller Layer**
-- Handles incoming HTTP requests.
-- Maps API endpoints to Java methods.
-- Accepts request data and returns HTTP responses.
-- Delegates business operations to the service layer.
+## 5. Data Model and Relationships
 
-**Service Layer**
-- Contains business logic.
-- Checks whether users and tasks exist.
-- Prevents duplicate email addresses.
-- Validates user-task relationships.
-- Converts model objects into response DTOs.
-
-**Repository Layer**
-- Manages in-memory data storage.
-- Performs save, find, update, and delete operations.
-- Uses HashMap to store User and Task objects.
-
-**Model Layer**
-- Defines the application's User and Task objects.
-- Contains the TaskStatus enum.
-
-**DTO Layer**
-- Defines request and response data structures.
-- Separates API data from internal model objects.
-- Supports validation of incoming requests.
-
-**Exception Layer**
-- Contains custom exceptions.
-- Handles errors centrally using `@RestControllerAdvice`.
-- Returns consistent error responses.
-
-## 5. Data Storage
-
-The Week 1 implementation uses in-memory HashMap storage.
-
-```java
-Map<Long, User> users = new HashMap<>();
-Map<Long, Task> tasks = new HashMap<>();
-```
-
-- Users are stored using their IDs as keys.
-- Tasks are stored using their IDs as keys.
-- AtomicLong generates unique IDs.
-- Synchronized repository methods protect HashMap operations from concurrent access.
-- Data remains available while the application is running.
-- Data is lost when the application restarts.
-
-**Note:** This Week 1 implementation does not use PostgreSQL, MySQL, JPA, or Hibernate.
-
-## 6. Entity Relationship
-
-**User**
+### User
 
 | Field | Data Type | Description |
 |---|---|---|
@@ -145,7 +213,7 @@ Map<Long, Task> tasks = new HashMap<>();
 | name | String | User name |
 | email | String | User email |
 
-**Task**
+### Task
 
 | Field | Data Type | Description |
 |---|---|---|
@@ -153,17 +221,17 @@ Map<Long, Task> tasks = new HashMap<>();
 | title | String | Task title |
 | description | String | Task description |
 | status | TaskStatus | Current task status |
-| userId | Long | ID of the associated user |
+| userId | Long | Associated user ID |
 
-**Relationship:**
+### Relationship
 
-One User → Many Tasks
+**One User → Many Tasks**
 
-Each task belongs to one user through `userId`.
+A user can have multiple tasks, but each task belongs to one user.
 
-The service layer checks that the associated user exists before creating or updating a task.
+The service layer checks that the associated user exists before assigning a task.
 
-## 7. Task Status
+### Task Status
 
 The application supports three task statuses:
 
@@ -171,19 +239,21 @@ The application supports three task statuses:
 - `IN_PROGRESS`
 - `DONE`
 
-The default status for a newly created task is `TODO` when no status is provided.
+New tasks default to `TODO` when a status is not provided.
 
-## 8. API Endpoints
+---
 
-Base URL:
+## 6. REST API Endpoints
+
+**Production Base URL**
 
 ```text
-http://localhost:8080
+https://growfin-task-management-api.onrender.com
 ```
 
-### 8.1 User APIs
+### User APIs
 
-| Operation | HTTP Method | Endpoint | Success |
+| Operation | Method | Endpoint | Success Response |
 |---|---|---|---|
 | Create User | POST | `/api/users` | 201 Created |
 | Get All Users | GET | `/api/users` | 200 OK |
@@ -191,9 +261,9 @@ http://localhost:8080
 | Update User | PUT | `/api/users/{id}` | 200 OK |
 | Delete User | DELETE | `/api/users/{id}` | 204 No Content |
 
-### 8.2 Task APIs
+### Task APIs
 
-| Operation | HTTP Method | Endpoint | Success |
+| Operation | Method | Endpoint | Success Response |
 |---|---|---|---|
 | Create Task | POST | `/api/tasks` | 201 Created |
 | Get All Tasks | GET | `/api/tasks` | 200 OK |
@@ -202,33 +272,29 @@ http://localhost:8080
 | Update Task Status | PATCH | `/api/tasks/{id}/status` | 200 OK |
 | Delete Task | DELETE | `/api/tasks/{id}` | 204 No Content |
 
-### 8.3 Search APIs
+### Task Search APIs
 
-Search tasks by status:
+Search by status:
 
 ```http
 GET /api/tasks?status=TODO
 ```
 
-Search tasks by user ID:
+Search by user ID:
 
 ```http
-GET /api/tasks?userId=1
+GET /api/tasks?userId=2
 ```
 
-Search tasks by both status and user ID:
+Search by both status and user ID:
 
 ```http
-GET /api/tasks?status=TODO&userId=1
+GET /api/tasks?status=TODO&userId=2
 ```
 
-Get all tasks without filters:
+---
 
-```http
-GET /api/tasks
-```
-
-## 9. Sample API Requests
+## 7. Sample API Requests
 
 ### Create User
 
@@ -250,13 +316,26 @@ GET /api/tasks
   "title": "Learn Spring Boot",
   "description": "Build a Task Management REST API",
   "status": "TODO",
-  "userId": 1
+  "userId": 2
+}
+```
+
+### Update Task
+
+**PUT** `/api/tasks/30001`
+
+```json
+{
+  "title": "Final Deployment Testing - Updated",
+  "description": "Testing the deployed Task Management API",
+  "status": "IN_PROGRESS",
+  "userId": 2
 }
 ```
 
 ### Update Task Status
 
-**PATCH** `/api/tasks/1/status`
+**PATCH** `/api/tasks/30001/status`
 
 ```json
 {
@@ -264,165 +343,360 @@ GET /api/tasks
 }
 ```
 
-### Update User
+### Delete Task
 
-**PUT** `/api/users/1`
+**DELETE** `/api/tasks/30001`
 
-```json
-{
-  "name": "Asha Kumar",
-  "email": "asha@gmail.com"
-}
-```
+---
 
-## 10. Validation
+## 8. Validation and Business Rules
 
 Jakarta Bean Validation is used to validate incoming request data.
 
-The application includes:
+Validation includes:
 
 - User name must not be blank.
 - User name must not exceed 100 characters.
-- Email must not be blank.
-- Email must have a valid email format.
+- Email must have a valid format.
 - Task title must not be blank.
 - Task title must not exceed 150 characters.
 - Task description must not exceed 1000 characters.
-- User ID must be provided and must be positive.
-- Task status must be provided when updating status.
+- User ID must be provided and positive.
+- Task status must be valid.
 
-The `@Valid` annotation triggers validation before the controller method executes.
-
-## 11. Business Rules
+### Business Rules
 
 - Email addresses must be unique, ignoring letter case.
 - A task can only be assigned to an existing user.
-- A newly created task defaults to `TODO` if status is omitted.
-- Task results are sorted by ID.
-- Deleting a user also deletes all tasks associated with that user.
-- Updating a user or task requires the corresponding resource to exist.
+- A new task defaults to `TODO`.
+- Updating a user or task requires the resource to exist.
+- Deleting a user also deletes associated tasks.
 
-## 12. Exception Handling
+---
 
-The application uses custom exceptions and centralized exception handling.
+## 9. Exception Handling
 
-| Exception / Error | HTTP Status | Description |
+Custom exceptions and centralized exception handling provide consistent API error responses.
+
+| Exception | HTTP Status | Description |
 |---|---|---|
-| ResourceNotFoundException | 404 Not Found | Requested user or task does not exist |
-| DuplicateResourceException | 409 Conflict | Email address already exists |
-| MethodArgumentNotValidException | 400 Bad Request | Request validation failed |
-| HttpMessageNotReadableException | 400 Bad Request | Invalid or missing request body |
-| Unexpected exception | 500 Internal Server Error | Unexpected server-side error |
+| ResourceNotFoundException | 404 | Requested resource does not exist |
+| DuplicateResourceException | 409 | Duplicate email address |
+| MethodArgumentNotValidException | 400 | Request validation failed |
+| HttpMessageNotReadableException | 400 | Invalid request body |
+| Unexpected Exception | 500 | Internal server error |
 
-### Standard Error Response
+---
 
-```json
-{
-  "timestamp": "2026-12-07T10:30:00",
-  "status": 404,
-  "error": "Not Found",
-  "message": "User not found with id 99",
-  "path": "/api/users/99",
-  "fieldErrors": null
-}
-```
+## 10. Testing and Code Coverage
 
-The GlobalExceptionHandler returns a consistent JSON error structure for handled exceptions.
+Testing was performed at both application and deployed API levels.
 
-## 13. Running the Application
+### Automated Testing
 
-### Prerequisites
+- JUnit test cases.
+- Controller and service testing.
+- Repository testing.
+- Exception handling tests.
+- Validation tests.
+- Application integration testing.
 
-- Java Development Kit
-- IntelliJ IDEA
-- Maven Wrapper included in the project
+### JaCoCo
 
-### Step 1: Open the Project
+JaCoCo measures code coverage and enforces:
 
-Open the project in IntelliJ IDEA.
+- 100% Line Coverage.
+- 100% Branch Coverage.
 
-### Step 2: Run the Application
+The Maven verification process fails if the configured coverage requirements are not met.
 
-Run `TaskmanagerApplication.java` using IntelliJ IDEA.
-
-Alternatively, on Windows, use:
-
-```bash
-.\mvnw.cmd spring-boot:run
-```
-
-### Step 3: Access the API
-
-```text
-http://localhost:8080
-```
-
-The application runs using the embedded Tomcat server.
-
-### Step 4: Stop the Application
-
-Stop the running application from IntelliJ IDEA.
-
-**Important:** Restarting the application clears the in-memory HashMap data.
-
-## 14. Testing
-
-Postman is used to test the REST APIs.
-
-Testing includes:
-
-- Creating, retrieving, updating, and deleting users.
-- Creating, retrieving, updating, and deleting tasks.
-- Searching tasks by status.
-- Searching tasks by user ID.
-- Searching using multiple filters.
-- Testing invalid input and validation errors.
-- Testing duplicate email handling.
-- Testing non-existing user and task IDs.
-- Testing user-task relationship and deletion behavior.
-
-### Automated Test
-
-Run the following command:
+Run tests:
 
 ```bash
 .\mvnw.cmd test
 ```
 
-Week 1 includes a Spring application context-load smoke test. More extensive service and controller unit tests are part of the subsequent training work.
+Run full verification:
 
-## 15. Git and Pull Request Workflow
+```bash
+.\mvnw.cmd clean verify
+```
 
-All project changes should be submitted through pull requests.
+### Postman API Testing
 
-1. Create or use the assigned Git branch.
-2. Make the required code changes.
-3. Commit changes with meaningful commit messages.
-4. Push the branch to the remote repository.
-5. Create a pull request.
-6. Add a description of the implemented features and tests.
-7. Request review from the assigned reviewer.
+The deployed API was tested using Postman.
 
-## 16. Future Enhancements
+Verified operations:
 
-Possible extensions for subsequent development include:
-
-- Persistent database storage.
-- PostgreSQL or MySQL integration.
-- Repository implementation using JPA/Hibernate.
-- Automated unit and integration testing.
-- Improved API documentation.
+- Create User.
+- Retrieve Users.
+- Create Task.
+- Retrieve Tasks.
+- Update Task.
+- Update Task Status.
+- Delete Task.
+- Verify the deleted task is no longer returned.
 
 ---
 
-**Project:** Task Management REST API  
-**Training:** Growfin Internship – Mini Project 1  
-**Week:** Week 1 – Backend Foundations
-## Project Status
+## 11. Docker and Containerization
 
-Week 1 implementation completed.
+Docker was used to package the application into a portable container.
 
-- User and Task REST APIs implemented.
-- In-memory HashMap storage implemented.
-- Validation and centralized exception handling implemented.
-- Maven tests and package build completed successfully.
+### Docker Components
+
+- Dockerfile for building the application image.
+- Docker Compose for running the API and MySQL services.
+- Docker volumes for database persistence.
+- Container networking for communication between services.
+- Docker Hub for storing and distributing the image.
+
+### Docker Hub Image
+
+```text
+hasyatha/taskmanager-api:optimized
+```
+
+Docker Hub repository:
+
+https://hub.docker.com/r/hasyatha/taskmanager-api
+
+---
+
+## 12. CI/CD Pipeline – GitHub Actions
+
+GitHub Actions automates the application's build, testing, quality analysis, and deployment process.
+
+### Pipeline Workflow
+
+```text
+        Developer Push
+               |
+               v
+          GitHub Repo
+               |
+               v
+       GitHub Actions CI
+               |
+               v
+        Java Setup
+               |
+               v
+         Maven Build
+               |
+               v
+        JUnit Testing
+               |
+               v
+      JaCoCo Verification
+               |
+               v
+       SonarQube Analysis
+               |
+               v
+        Quality Gate
+               |
+               v
+       Docker Image Build
+               |
+               v
+       Push to Docker Hub
+               |
+               v
+      Trigger Render Deploy
+               |
+               v
+       Live Application
+```
+
+### Pipeline Responsibilities
+
+| Stage | Purpose |
+|---|---|
+| Checkout | Retrieves source code |
+| Java Setup | Configures Java environment |
+| Maven Build | Compiles the application |
+| JUnit | Executes automated tests |
+| JaCoCo | Verifies code coverage |
+| SonarQube | Performs static code analysis |
+| Quality Gate | Checks quality requirements |
+| Docker Build | Creates container image |
+| Docker Hub Push | Publishes container image |
+| Render Deploy | Triggers application deployment |
+
+The workflow is configured to run on pushes to `main` and feature branches, and on pull requests targeting `main`. Docker publishing and deployment are configured for successful pushes to `main`.
+
+---
+
+## 13. SonarQube Code Quality
+
+SonarQube Cloud was integrated into the CI/CD pipeline to analyze code quality.
+
+It helps identify:
+
+- Bugs.
+- Code smells.
+- Security vulnerabilities.
+- Maintainability issues.
+- Code quality problems.
+
+The pipeline waits for the SonarQube Quality Gate result before proceeding to the Docker publishing and deployment stages.
+
+---
+
+## 14. Cloud Deployment
+
+The application is deployed on Render and uses TiDB Cloud for persistent database storage.
+
+### Deployment Architecture
+
+```text
+        Client / Postman
+               |
+               v
+        Render Application
+               |
+               v
+       Spring Boot REST API
+               |
+               v
+          TiDB Cloud
+          Database
+```
+
+### Deployment Details
+
+| Component | Service |
+|---|---|
+| Application Hosting | Render |
+| Database Hosting | TiDB Cloud |
+| Container Registry | Docker Hub |
+| CI/CD Automation | GitHub Actions |
+| Code Repository | GitHub |
+
+### Live API
+
+https://growfin-task-management-api.onrender.com
+
+Example endpoints:
+
+- https://growfin-task-management-api.onrender.com/api/users
+- https://growfin-task-management-api.onrender.com/api/tasks
+
+The deployed application was tested successfully, including database persistence after an application restart.
+
+---
+
+## 15. Running the Application Locally
+
+### Prerequisites
+
+- Java Development Kit.
+- IntelliJ IDEA.
+- Git.
+- Maven Wrapper included in the project.
+- Docker Desktop (for Docker-based execution).
+- MySQL-compatible database configuration for the database-backed version.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/ChandraHasyatha/growfin-task-management-api.git
+```
+
+### Navigate to the Project
+
+```bash
+cd growfin-task-management-api
+```
+
+### Build the Application
+
+```bash
+.\mvnw.cmd clean package
+```
+
+### Run Tests
+
+```bash
+.\mvnw.cmd test
+```
+
+### Run the Application
+
+```bash
+.\mvnw.cmd spring-boot:run
+```
+
+Configure the required database connection properties before running the database-backed version. Never commit database passwords, API tokens, or other secrets to GitHub.
+
+Local API base URL:
+
+```text
+http://localhost:8080
+```
+
+---
+
+## 16. Git and GitHub Workflow
+
+Git and GitHub were used for source code management and collaboration.
+
+The development workflow includes:
+
+1. Create or use a feature branch.
+2. Implement the required changes.
+3. Commit changes with meaningful messages.
+4. Push the branch to GitHub.
+5. Create a Pull Request.
+6. Run automated CI checks.
+7. Review and merge approved changes into `main`.
+
+---
+
+## 17. Key Learnings
+
+Through this project, I gained practical experience in:
+
+- Developing RESTful APIs using Java and Spring Boot.
+- Understanding layered architecture and separation of concerns.
+- Implementing CRUD operations.
+- Understanding HashMap internals and in-memory storage.
+- Implementing database persistence.
+- Writing automated tests using JUnit.
+- Measuring code coverage using JaCoCo.
+- Performing static code analysis using SonarQube.
+- Containerizing applications using Docker.
+- Managing multi-container applications using Docker Compose.
+- Automating build and deployment using GitHub Actions.
+- Publishing Docker images to Docker Hub.
+- Deploying backend applications on Render.
+- Connecting cloud applications to managed databases.
+- Testing deployed APIs using Postman.
+
+---
+
+## 18. Project Status
+
+**Growfin Internship Training – Mini Project 1: Task Management API**
+
+The initial Week 1 in-memory implementation was completed and subsequently extended into a database-backed, containerized, and deployed application with automated CI/CD.
+
+Key deliverables:
+
+- User and Task REST APIs.
+- Layered Spring Boot architecture.
+- Validation and exception handling.
+- In-memory HashMap implementation in the initial stage.
+- Persistent database integration in the extended version.
+- Automated testing and JaCoCo coverage enforcement.
+- SonarQube quality analysis.
+- Docker containerization.
+- GitHub Actions CI/CD pipeline.
+- Docker Hub image publishing.
+- Render cloud deployment.
+- Production API verification.
+
+---
+
+**Developed as part of the Growfin Internship Training Program.**
